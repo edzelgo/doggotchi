@@ -1,0 +1,294 @@
+/* ============ DogGotchi styles ============ */
+:root {
+  --teal: #2bc0b6;
+  --teal-dark: #1f9c94;
+  --shell: #ffca3a;
+  --shell-dark: #e8b021;
+  --lcd: #c7d89a;        /* classic greenish LCD */
+  --lcd-dark: #9fb26e;
+  --ink: #2b3315;
+  --btn: #ff6b6b;
+  --btn-dark: #d94f4f;
+  --ok: #57c785;
+  --warn: #f6a623;
+  --bad: #e8503a;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(120% 90% at 50% 0%, #4fd6cc 0%, var(--teal) 40%, var(--teal-dark) 100%);
+  background-attachment: fixed;
+}
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+}
+
+/* ---------- Device shell ---------- */
+.device {
+  width: min(420px, 96vw);
+  background: linear-gradient(160deg, var(--shell), var(--shell-dark));
+  border-radius: 46px 46px 60px 60px / 40px 40px 90px 90px;
+  padding: 16px 20px 26px;
+  box-shadow:
+    inset 0 3px 6px rgba(255,255,255,.55),
+    inset 0 -10px 22px rgba(0,0,0,.18),
+    0 18px 40px rgba(0,0,0,.35);
+  position: relative;
+}
+.device::after { /* speaker holes */
+  content: "";
+  position: absolute;
+  right: 30px; bottom: 16px;
+  width: 34px; height: 34px;
+  background:
+    radial-gradient(circle, rgba(0,0,0,.25) 1.4px, transparent 1.6px) 0 0/8px 8px;
+  opacity: .5;
+}
+
+.device-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 4px 10px;
+}
+.brand {
+  font-weight: 800; letter-spacing: .5px; color: #7a5200;
+  text-shadow: 0 1px 0 rgba(255,255,255,.5);
+  font-size: 14px;
+}
+.io-btn {
+  border: none; border-radius: 10px; padding: 6px 10px;
+  background: #7a5200; color: #fff; font-weight: 700; font-size: 12px;
+  cursor: pointer;
+}
+
+/* ---------- LCD screen ---------- */
+.screen {
+  position: relative;
+  background: linear-gradient(160deg, var(--lcd), var(--lcd-dark));
+  border-radius: 20px;
+  border: 8px solid #3a3320;
+  box-shadow: inset 0 4px 14px rgba(0,0,0,.28), inset 0 -2px 6px rgba(255,255,255,.25);
+  padding: 12px 14px 14px;
+  min-height: 360px;
+  overflow: hidden;
+}
+/* subtle scanline / pixel grid */
+.screen::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(rgba(0,0,0,.05) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: .5;
+}
+
+.view { animation: fade .18s ease; }
+.view[hidden] { display: none; }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+
+.statusbar {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-weight: 800; font-size: 15px; color: var(--ink);
+  border-bottom: 2px dashed rgba(43,51,21,.35);
+  padding-bottom: 6px;
+}
+.clock { font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+
+/* ---------- Stage / dog ---------- */
+.stage {
+  height: 190px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.dog-wrap { position: relative; width: 190px; height: 190px; }
+.dog { width: 100%; height: 100%; display: block; }
+
+/* idle bob */
+.head { transform-origin: 100px 100px; }
+.tail { transform-origin: 150px 140px; }
+
+/* default (good mood) */
+.dog { animation: bob 2.6s ease-in-out infinite; }
+.tail { animation: wag 1.4s ease-in-out infinite; }
+@keyframes bob { 0%,100%{ transform: translateY(0) } 50%{ transform: translateY(-4px) } }
+@keyframes wag { 0%,100%{ transform: rotate(-12deg) } 50%{ transform: rotate(14deg) } }
+
+/* hidden extras by default */
+.tongue { opacity: 0; }
+.sweat  { opacity: 0; }
+.brows  { opacity: 0; }
+.alert-marks, .accident {
+  position: absolute; font-size: 26px; opacity: 0;
+  transition: opacity .3s;
+}
+.alert-marks { top: 6px; right: 24px; }
+.accident { bottom: 6px; left: 18px; font-size: 22px; }
+
+/* ===== MOODS ===== */
+/* HAPPY: fast wag, tongue out, big bounce */
+.mood-happy .dog  { animation: hop 0.7s ease-in-out infinite; }
+.mood-happy .tail { animation: wag 0.45s ease-in-out infinite; }
+.mood-happy .tongue { opacity: 1; }
+@keyframes hop { 0%,100%{ transform: translateY(0) } 30%{ transform: translateY(-10px) } 60%{ transform: translateY(0) } }
+
+/* GOOD: default gentle bob (defined above) */
+
+/* ANTSY: quick shiver, brows + sweat, slower unsure wag */
+.mood-antsy .dog  { animation: shiver 0.35s linear infinite; }
+.mood-antsy .tail { animation: wag 2.4s ease-in-out infinite; }
+.mood-antsy .brows { opacity: 1; }
+.mood-antsy .sweat { opacity: 1; animation: drip 1.6s ease-in-out infinite; }
+@keyframes shiver { 0%,100%{ transform: translateX(0) } 25%{ transform: translateX(-2px) } 75%{ transform: translateX(2px) } }
+@keyframes drip { 0%,100%{ transform: translateY(0); opacity:.5 } 50%{ transform: translateY(3px); opacity:1 } }
+
+/* NEED: urgent hopping, brows */
+.mood-need .dog  { animation: hop 0.5s ease-in-out infinite; }
+.mood-need .tail { animation: wag 0.9s ease-in-out infinite; }
+.mood-need .brows { opacity: 1; }
+.mood-need .alert-marks { opacity: 1; animation: pulse 0.6s ease-in-out infinite; }
+
+/* DESPERATE: frantic shake, alert + accident */
+.mood-desperate .dog  { animation: frantic 0.28s linear infinite; }
+.mood-desperate .brows { opacity: 1; }
+.mood-desperate .alert-marks { opacity: 1; animation: pulse 0.4s ease-in-out infinite; }
+.mood-desperate .accident { opacity: 1; }
+@keyframes frantic {
+  0%{ transform: translate(0,0) rotate(0) }
+  25%{ transform: translate(-3px,-4px) rotate(-2deg) }
+  50%{ transform: translate(0,0) rotate(0) }
+  75%{ transform: translate(3px,-4px) rotate(2deg) }
+  100%{ transform: translate(0,0) rotate(0) }
+}
+@keyframes pulse { 0%,100%{ transform: scale(1) } 50%{ transform: scale(1.3) } }
+
+/* walk celebration */
+.celebrate .dog { animation: spinjoy 0.8s ease; }
+@keyframes spinjoy { 0%{ transform: scale(1) } 40%{ transform: scale(1.15) translateY(-14px) } 100%{ transform: scale(1) } }
+
+/* ---------- Mood message & meter ---------- */
+.mood-msg {
+  text-align: center; font-weight: 800; font-size: 16px;
+  min-height: 22px; margin: 2px 0 8px;
+}
+.meter-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+.meter-label { width: 70px; opacity: .8; }
+.meter-pct { width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+.meter {
+  flex: 1; height: 14px; border-radius: 8px;
+  background: rgba(43,51,21,.22);
+  border: 2px solid rgba(43,51,21,.4);
+  overflow: hidden;
+}
+.meter-fill {
+  height: 100%; width: 0%;
+  background: var(--ok);
+  border-radius: 6px;
+  transition: width .5s ease, background .5s ease;
+}
+.next-walk {
+  text-align: center; font-weight: 700; font-size: 12px; opacity: .85;
+  margin-top: 10px;
+}
+
+/* ---------- Stats view ---------- */
+.view-title { text-align: center; margin: 2px 0 12px; font-size: 18px; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat {
+  background: rgba(255,255,255,.35);
+  border: 2px solid rgba(43,51,21,.3);
+  border-radius: 12px; padding: 10px; text-align: center;
+}
+.stat b { display: block; font-size: 20px; }
+.stat span { font-size: 11px; opacity: .8; font-weight: 700; }
+.sub { margin: 14px 0 6px; font-size: 13px; }
+.history { list-style: none; margin: 0; padding: 0; max-height: 96px; overflow-y: auto; }
+.history li {
+  font-size: 12px; font-weight: 700;
+  padding: 4px 6px; border-bottom: 1px dashed rgba(43,51,21,.25);
+  display: flex; justify-content: space-between;
+}
+.muted { opacity: .6; }
+
+/* ---------- Settings view ---------- */
+.field { display: block; margin-bottom: 14px; font-size: 13px; font-weight: 700; }
+.field > span { display: block; margin-bottom: 5px; }
+.field input[type=text],
+.field input[type=time] {
+  width: 100%; padding: 8px 10px; border-radius: 10px;
+  border: 2px solid rgba(43,51,21,.4); background: rgba(255,255,255,.6);
+  font-size: 15px; font-weight: 700; color: var(--ink);
+}
+.field input[type=range] { width: 100%; accent-color: var(--teal-dark); }
+.field.toggle { display: flex; align-items: center; justify-content: space-between; }
+.field.toggle input { width: 22px; height: 22px; accent-color: var(--teal-dark); }
+.times { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.time-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,.55); border: 2px solid rgba(43,51,21,.35);
+  border-radius: 999px; padding: 4px 6px 4px 12px; font-weight: 800; font-size: 13px;
+}
+.time-chip button {
+  border: none; background: var(--btn); color: #fff; width: 20px; height: 20px;
+  border-radius: 50%; cursor: pointer; font-weight: 900; line-height: 1;
+}
+.time-add { display: flex; gap: 8px; }
+.time-add input { flex: 1; }
+.btn-mini {
+  border: none; border-radius: 10px; padding: 0 14px;
+  background: var(--teal-dark); color: #fff; font-weight: 800; cursor: pointer;
+}
+.btn-danger {
+  width: 100%; border: none; border-radius: 12px; padding: 10px;
+  background: var(--bad); color: #fff; font-weight: 800; cursor: pointer; margin-top: 4px;
+}
+.tiny { font-size: 11px; }
+
+/* ---------- Hardware buttons ---------- */
+.buttons {
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px;
+  margin-top: 18px;
+}
+.hw {
+  border: none; cursor: pointer;
+  border-radius: 18px;
+  padding: 12px 6px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-weight: 800; color: #fff;
+  box-shadow: 0 5px 0 rgba(0,0,0,.28), inset 0 2px 3px rgba(255,255,255,.4);
+  transition: transform .06s, box-shadow .06s;
+  font-size: 12px;
+}
+.hw:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.28), inset 0 2px 3px rgba(255,255,255,.4); }
+.hw-emoji { font-size: 22px; }
+.hw-a { background: linear-gradient(160deg, #6bd08a, #3ca866); }
+.hw-b { background: linear-gradient(160deg, #6ba8ff, #3a6fd9); }
+.hw-c { background: linear-gradient(160deg, #b58cff, #7a4fd9); }
+.hw.is-active { outline: 3px solid #fff; outline-offset: -3px; }
+
+.footer-note { color: rgba(255,255,255,.9); font-weight: 700; font-size: 13px; text-align: center; margin: 0; text-shadow: 0 1px 2px rgba(0,0,0,.2); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+  background: #2b3315; color: #fff; padding: 12px 18px; border-radius: 999px;
+  font-weight: 800; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  opacity: 0; transition: opacity .25s, transform .25s; z-index: 50; pointer-events: none;
+  max-width: 90vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dog, .tail, .alert-marks, .sweat { animation: none !important; }
+}

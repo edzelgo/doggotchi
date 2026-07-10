@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>DogGotchi — Dog Walk Tracker</title>
+  <meta name="description" content="A Tamagotchi-style virtual dog that tells you when it's time for a walk." />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#2bc0b6" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DogGotchi" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ============ THE TAMAGOTCHI DEVICE ============ -->
+    <div class="device" id="device">
+      <div class="device-top">
+        <span class="brand">DogGotchi</span>
+        <button class="io-btn" id="installBtn" hidden title="Install app">⤓ Install</button>
+      </div>
+
+      <!-- LCD screen -->
+      <div class="screen" id="screen">
+
+        <!-- ---- MAIN VIEW ---- -->
+        <section class="view view-main is-active" id="view-main" data-view="main">
+          <div class="statusbar">
+            <span class="dog-name" id="dogNameLabel">Buddy</span>
+            <span class="clock" id="clock">--:--</span>
+          </div>
+
+          <div class="stage" id="stage">
+            <!-- Dog SVG -->
+            <div class="dog-wrap" id="dogWrap">
+              <svg class="dog" id="dog" viewBox="0 0 200 200" role="img" aria-label="Your virtual dog, a blue merle Mini Australian Shepherd">
+                <defs>
+                  <radialGradient id="gFace" cx="50%" cy="40%" r="75%">
+                    <stop offset="0%" stop-color="#b6bcc4"/>
+                    <stop offset="70%" stop-color="#939aa4"/>
+                    <stop offset="100%" stop-color="#7c828c"/>
+                  </radialGradient>
+                  <radialGradient id="gBody" cx="50%" cy="35%" r="80%">
+                    <stop offset="0%" stop-color="#a8aeb7"/>
+                    <stop offset="70%" stop-color="#8b929c"/>
+                    <stop offset="100%" stop-color="#70767f"/>
+                  </radialGradient>
+                  <linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#43474e"/>
+                    <stop offset="100%" stop-color="#232629"/>
+                  </linearGradient>
+                  <linearGradient id="gWhite" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="100%" stop-color="#dfe1e5"/>
+                  </linearGradient>
+                  <linearGradient id="gCopper" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#d99b5d"/>
+                    <stop offset="100%" stop-color="#a76a35"/>
+                  </linearGradient>
+                  <radialGradient id="gIris" cx="50%" cy="45%" r="60%">
+                    <stop offset="0%" stop-color="#dff2fb"/>
+                    <stop offset="45%" stop-color="#a9d9ec"/>
+                    <stop offset="85%" stop-color="#6fa9c4"/>
+                    <stop offset="100%" stop-color="#4a7f99"/>
+                  </radialGradient>
+                  <radialGradient id="gNose" cx="40%" cy="30%" r="80%">
+                    <stop offset="0%" stop-color="#4a4f56"/>
+                    <stop offset="100%" stop-color="#141619"/>
+                  </radialGradient>
+                </defs>
+
+                <!-- ground shadow -->
+                <ellipse cx="100" cy="184" rx="56" ry="8" fill="rgba(30,40,20,.18)"/>
+
+                <!-- fluffy merle tail -->
+                <g id="tail" class="tail">
+                  <path d="M146 144 Q166 134 174 112 Q182 126 173 141 Q163 155 146 154 Z" fill="url(#gBody)"/>
+                  <path d="M170 116 Q177 126 171 137" stroke="#565c64" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <circle cx="160" cy="140" r="3" fill="#3a3e44"/>
+                  <circle cx="168" cy="128" r="2.4" fill="#2b2e33"/>
+                </g>
+
+                <!-- haunches with merle mottling -->
+                <g>
+                  <ellipse cx="57" cy="148" rx="25" ry="29" fill="url(#gBody)"/>
+                  <ellipse cx="143" cy="148" rx="25" ry="29" fill="url(#gBody)"/>
+                  <ellipse cx="46" cy="150" rx="7" ry="10" fill="#31353b" opacity=".8"/>
+                  <ellipse cx="154" cy="150" rx="7" ry="10" fill="#31353b" opacity=".8"/>
+                  <circle cx="48" cy="136" r="4" fill="#3a3e44"/>
+                  <circle cx="60" cy="152" r="3" fill="#2b2e33"/>
+                  <circle cx="50" cy="162" r="2.5" fill="#4a4f56"/>
+                  <circle cx="66" cy="136" r="2" fill="#2b2e33"/>
+                  <circle cx="152" cy="140" r="4" fill="#3a3e44"/>
+                  <circle cx="140" cy="156" r="3" fill="#2b2e33"/>
+                  <circle cx="150" cy="164" r="2.2" fill="#4a4f56"/>
+                  <circle cx="134" cy="138" r="2" fill="#2b2e33"/>
+                </g>
+
+                <!-- hind paws: copper points, white toes -->
+                <ellipse cx="52" cy="172" rx="9" ry="5" fill="url(#gCopper)"/>
+                <ellipse cx="148" cy="172" rx="9" ry="5" fill="url(#gCopper)"/>
+                <ellipse cx="52" cy="178" rx="11" ry="6.5" fill="url(#gWhite)"/>
+                <ellipse cx="148" cy="178" rx="11" ry="6.5" fill="url(#gWhite)"/>
+
+                <!-- shoulders / back -->
+                <path d="M62 112 Q100 98 138 112 L144 156 Q100 170 56 156 Z" fill="url(#gBody)"/>
+                <circle cx="70" cy="120" r="3" fill="#3a3e44"/>
+                <circle cx="132" cy="118" r="3.4" fill="#2b2e33"/>
+                <circle cx="126" cy="132" r="2.2" fill="#3a3e44"/>
+                <circle cx="74" cy="134" r="2.4" fill="#2b2e33"/>
+
+                <!-- white chest fluff -->
+                <path d="M82 102 Q100 96 118 102 Q128 122 126 148 Q124 170 100 176 Q76 170 74 148 Q72 122 82 102 Z" fill="url(#gWhite)"/>
+                <g stroke="#c9ccd2" stroke-width="1.6" stroke-linecap="round" opacity=".8" fill="none">
+                  <path d="M88 118 q-3 8 -1 16"/>
+                  <path d="M100 122 q-1 9 0 18"/>
+                  <path d="M112 118 q3 8 1 16"/>
+                  <path d="M93 146 q-2 7 0 13"/>
+                  <path d="M107 146 q2 7 0 13"/>
+                </g>
+
+                <!-- front legs with copper ticking -->
+                <rect x="85" y="128" width="13" height="48" rx="6" fill="url(#gWhite)"/>
+                <rect x="102" y="128" width="13" height="48" rx="6" fill="url(#gWhite)"/>
+                <circle cx="90" cy="150" r="1.4" fill="#b97f45"/>
+                <circle cx="94" cy="160" r="1.2" fill="#b97f45"/>
+                <circle cx="108" cy="152" r="1.4" fill="#b97f45"/>
+                <circle cx="111" cy="163" r="1.2" fill="#b97f45"/>
+                <!-- front paws with toes -->
+                <ellipse cx="91" cy="178" rx="10" ry="6" fill="url(#gWhite)"/>
+                <ellipse cx="109" cy="178" rx="10" ry="6" fill="url(#gWhite)"/>
+                <path d="M87 176 l0 4 M91 177 l0 4 M95 176 l0 4" stroke="#c9ccd2" stroke-width="1.2"/>
+                <path d="M105 176 l0 4 M109 177 l0 4 M113 176 l0 4" stroke="#c9ccd2" stroke-width="1.2"/>
+
+                <!-- head group (bobs) -->
+                <g id="head" class="head">
+                  <!-- floppy ears, tips flipped out -->
+                  <path id="ear-l" d="M76 52 Q62 28 46 42 Q42 58 54 72 Q66 82 78 70 Z" fill="url(#gDark)"/>
+                  <path d="M70 56 Q60 42 52 46 Q50 58 60 68 Z" fill="#5b452e"/>
+                  <path id="ear-r" d="M124 52 Q138 28 154 42 Q158 58 146 72 Q134 82 122 70 Z" fill="url(#gDark)"/>
+                  <path d="M130 56 Q140 42 148 46 Q150 58 140 68 Z" fill="#6b7079"/>
+                  <!-- skull -->
+                  <ellipse cx="100" cy="74" rx="34" ry="31" fill="url(#gFace)"/>
+                  <!-- cheek fluff -->
+                  <path d="M66 76 L58 82 L65 86 L56 93 L66 96 L62 104 L73 102 L72 84 Z" fill="url(#gFace)"/>
+                  <path d="M134 76 L142 82 L135 86 L144 93 L134 96 L138 104 L127 102 L128 84 Z" fill="url(#gFace)"/>
+                  <!-- merle patches -->
+                  <path d="M68 56 Q84 48 92 60 Q88 74 74 76 Q66 68 68 56 Z" fill="url(#gDark)"/>
+                  <path d="M108 52 Q126 50 132 66 Q128 76 116 74 Q108 64 108 52 Z" fill="#6a7079"/>
+                  <circle cx="120" cy="58" r="2.6" fill="#2b2e33"/>
+                  <circle cx="128" cy="70" r="2" fill="#3a3e44"/>
+                  <circle cx="74" cy="68" r="2.2" fill="#23262a"/>
+                  <circle cx="86" cy="52" r="2" fill="#3a3e44"/>
+                  <!-- dark patches around the eyes (like the photo) -->
+                  <ellipse cx="85" cy="78" rx="10" ry="8" fill="#2c2f34"/>
+                  <ellipse cx="115" cy="78" rx="10" ry="8" fill="#42464d"/>
+                  <!-- copper brow points -->
+                  <ellipse cx="85" cy="67" rx="6.5" ry="3.2" fill="url(#gCopper)"/>
+                  <ellipse cx="115" cy="67" rx="6.5" ry="3.2" fill="url(#gCopper)"/>
+                  <!-- copper cheeks -->
+                  <path d="M66 88 Q74 84 80 90 Q78 100 68 100 Q64 94 66 88 Z" fill="url(#gCopper)"/>
+                  <path d="M134 88 Q126 84 120 90 Q122 100 132 100 Q136 94 134 88 Z" fill="url(#gCopper)"/>
+                  <!-- narrow white blaze -->
+                  <path d="M96 44 Q100 42 104 44 Q105 62 103 78 Q100 81 97 78 Q95 62 96 44 Z" fill="url(#gWhite)"/>
+                  <!-- white muzzle -->
+                  <path d="M80 86 Q100 79 120 86 Q122 102 100 110 Q78 102 80 86 Z" fill="url(#gWhite)"/>
+                  <path d="M88 92 Q100 88 112 92" stroke="#d5d7db" stroke-width="1.4" fill="none" opacity=".7"/>
+                  <!-- ice blue eyes -->
+                  <g id="eyes">
+                    <ellipse class="eye-white" cx="85" cy="78" rx="7" ry="5.8" fill="#f4f6f8"/>
+                    <ellipse class="eye-white" cx="115" cy="78" rx="7" ry="5.8" fill="#f4f6f8"/>
+                    <circle cx="85" cy="78.5" r="5" fill="url(#gIris)"/>
+                    <circle cx="115" cy="78.5" r="5" fill="url(#gIris)"/>
+                    <circle id="pupil-l" class="pupil" cx="85" cy="79" r="2.3" fill="#101216"/>
+                    <circle id="pupil-r" class="pupil" cx="115" cy="79" r="2.3" fill="#101216"/>
+                    <circle cx="86.6" cy="76.4" r="1.4" fill="#fff"/>
+                    <circle cx="116.6" cy="76.4" r="1.4" fill="#fff"/>
+                    <circle cx="83.4" cy="81" r=".7" fill="#dff2fb" opacity=".8"/>
+                    <circle cx="113.4" cy="81" r=".7" fill="#dff2fb" opacity=".8"/>
+                    <path d="M78 74.5 Q85 71.5 92 74.5" stroke="#1c1f23" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                    <path d="M108 74.5 Q115 71.5 122 74.5" stroke="#1c1f23" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                  </g>
+                  <!-- brows (show when antsy) -->
+                  <g id="brows" class="brows">
+                    <rect x="76" y="66" width="17" height="3.6" rx="1.8" fill="#1c1f23" transform="rotate(14 84 68)"/>
+                    <rect x="107" y="66" width="17" height="3.6" rx="1.8" fill="#1c1f23" transform="rotate(-14 116 68)"/>
+                  </g>
+                  <!-- nose with nostrils + shine -->
+                  <path d="M92 90 Q100 86.5 108 90 Q108.5 98 100 101.5 Q91.5 98 92 90 Z" fill="url(#gNose)"/>
+                  <ellipse cx="97" cy="90.5" rx="2.6" ry="1.5" fill="#6a7079" opacity=".85"/>
+                  <path d="M95.5 93.5 q1 1.6 2.4 1.2 M104.5 93.5 q-1 1.6 -2.4 1.2" stroke="#0b0c0e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                  <!-- mouth -->
+                  <path id="mouth" d="M100 101.5 L100 105 M100 105 Q94 110 89 106 M100 105 Q106 110 111 106" stroke="#3a3e44" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                  <!-- tongue (happy) -->
+                  <g id="tongue" class="tongue">
+                    <path d="M95 107 Q100 106 105 107 L104 117 Q100 121 96 117 Z" fill="#e77d8b"/>
+                    <path d="M100 108 L100 116" stroke="#c95f6e" stroke-width="1.2" stroke-linecap="round"/>
+                  </g>
+                  <!-- fur strokes -->
+                  <g stroke="#7d838d" stroke-width="1.2" stroke-linecap="round" opacity=".6" fill="none">
+                    <path d="M72 60 q-3 4 -2 8"/>
+                    <path d="M128 60 q3 4 2 8"/>
+                    <path d="M100 47 q-2 3 -1 6"/>
+                  </g>
+                  <!-- whisker dots -->
+                  <g fill="#b9bcc2">
+                    <circle cx="90" cy="97" r=".8"/><circle cx="87" cy="99.5" r=".8"/><circle cx="93" cy="100" r=".8"/>
+                    <circle cx="110" cy="97" r=".8"/><circle cx="113" cy="99.5" r=".8"/><circle cx="107" cy="100" r=".8"/>
+                  </g>
+                </g>
+
+                <!-- sweat drop (antsy) -->
+                <path id="sweat" class="sweat" d="M150 58 q6 10 6 15 a6 6 0 0 1 -12 0 q0 -5 6 -15z" fill="#5ec8e6"/>
+              </svg>
+
+              <!-- alert marks (desperate) -->
+              <div class="alert-marks" id="alertMarks" aria-hidden="true">❗</div>
+              <!-- accident (very overdue) -->
+              <div class="accident" id="accident" aria-hidden="true">💩</div>
+            </div>
+          </div>
+
+          <div class="mood-msg" id="moodMsg">Loading…</div>
+
+          <!-- need meter -->
+          <div class="meter-row">
+            <span class="meter-label">needs a walk</span>
+            <div class="meter">
+              <div class="meter-fill" id="meterFill"></div>
+            </div>
+            <span class="meter-pct" id="meterPct">0%</span>
+          </div>
+
+          <div class="next-walk" id="nextWalk">Next walk: —</div>
+        </section>
+
+        <!-- ---- STATS VIEW ---- -->
+        <section class="view view-stats" id="view-stats" data-view="stats" hidden>
+          <h2 class="view-title">📊 Stats</h2>
+          <div class="stat-grid">
+            <div class="stat"><b id="stWalksToday">0/3</b><span>walks today</span></div>
+            <div class="stat"><b id="stStreak">0</b><span>day streak 🔥</span></div>
+            <div class="stat"><b id="stTotal">0</b><span>walks total</span></div>
+            <div class="stat"><b id="stLast">—</b><span>last walk</span></div>
+          </div>
+          <h3 class="sub">Recent walks</h3>
+          <ul class="history" id="historyList"><li class="muted">No walks yet.</li></ul>
+        </section>
+
+        <!-- ---- SETTINGS VIEW ---- -->
+        <section class="view view-settings" id="view-settings" data-view="settings" hidden>
+          <h2 class="view-title">⚙️ Settings</h2>
+
+          <label class="field">
+            <span>Dog's name</span>
+            <input type="text" id="setName" maxlength="16" placeholder="Buddy" />
+          </label>
+
+          <div class="field">
+            <span>Scheduled walk times</span>
+            <div class="times" id="timesList"></div>
+            <div class="time-add">
+              <input type="time" id="newTime" value="12:00" />
+              <button class="btn-mini" id="addTimeBtn">+ Add</button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Restless after <b id="intervalLabel">6</b> h without a walk</span>
+            <input type="range" id="setInterval" min="1" max="12" step="1" value="6" />
+          </label>
+
+          <label class="field toggle">
+            <span>Reminders (notifications)</span>
+            <input type="checkbox" id="setNotif" />
+          </label>
+
+          <label class="field toggle">
+            <span>Sound</span>
+            <input type="checkbox" id="setSound" checked />
+          </label>
+
+          <button class="btn-danger" id="resetBtn">Reset everything</button>
+          <p class="tiny muted" id="notifHint"></p>
+        </section>
+      </div>
+
+      <!-- Hardware buttons -->
+      <div class="buttons">
+        <button class="hw hw-a" id="btnWalk">
+          <span class="hw-emoji">🦮</span>
+          <span class="hw-text">Walk</span>
+        </button>
+        <button class="hw hw-b" id="btnStats">
+          <span class="hw-emoji">📊</span>
+          <span class="hw-text">Stats</span>
+        </button>
+        <button class="hw hw-c" id="btnSettings">
+          <span class="hw-emoji">⚙️</span>
+          <span class="hw-text">Setup</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="footer-note">Add to Home Screen to use it like a real app 🐾</p>
+  </div>
+
+  <!-- toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
